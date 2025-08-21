@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pose Detection Demo</title>
+  <style>
+    video, canvas { position: absolute; top: 0; left: 0; }
+    canvas { pointer-events: none; }
+  </style>
+</head>
+<body>
+  <video autoplay playsinline></video>
+  <canvas></canvas>
+
+  <script>
+    const video = document.querySelector("video");
+    const canvas = document.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const socket = new WebSocket("ws://localhost:8000/ws");
+
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      video.srcObject = stream;
+      video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        setInterval(() => {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => socket.send(blob), "image/jpeg", 0.7);
+        }, 1000); // send ~5 fps
+      };
+    });
+
+    // socket.onmessage = (event) => {
+    //   const { keypoints } = JSON.parse(event.data);
+    //   console.log(keypoints)
+    //   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    //   if (keypoints.length > 0) {
+    //     for (const [x, y] of keypoints[0]) {
+    //       ctx.beginPath();
+    //       ctx.arc(x, y, 4, 0, 2 * Math.PI);
+    //       ctx.fillStyle = "red";
+    //       ctx.fill();
+    //     }
+    //   }
+    // };
+  </script>
+</body>
+</html>
